@@ -1,13 +1,15 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
 
+from validators import validate_email, validate_phone
+
 
 class Person(ABC):
     def __init__(self, person_id, name, email, phone):
         self.person_id = person_id
         self.name = name
-        self.__email = email
-        self.__phone = phone
+        self.email = email
+        self.phone = phone
 
     @property
     def email(self):
@@ -15,9 +17,9 @@ class Person(ABC):
 
     @email.setter
     def email(self, value):
-        if "@" not in value or "." not in value:
+        if not isinstance(value, str) or not validate_email(value):
             raise ValueError("Invalid email address.")
-        self.__email = value
+        self.__email = value.strip().lower()
 
     @property
     def phone(self):
@@ -25,9 +27,9 @@ class Person(ABC):
 
     @phone.setter
     def phone(self, value):
-        if not value.isdigit() or len(value) != 10:
+        if not isinstance(value, str) or not validate_phone(value):
             raise ValueError("Phone number must contain exactly 10 digits.")
-        self.__phone = value
+        self.__phone = value.strip()
 
     @abstractmethod
     def get_role(self):
@@ -83,9 +85,9 @@ class Student(Person):
         return round(self.get_total_marks() / len(self.marks), 2)
 
     def get_grade(self):
-        pct = self.get_percentage()
         if not self.marks:
             return "N/A"
+        pct = self.get_percentage()
         if pct >= 90:
             return "A+"
         elif pct >= 80:
@@ -102,9 +104,9 @@ class Student(Person):
         total_days = len(self.attendance)
         if total_days == 0:
             return {"total": 0, "present": 0, "late": 0, "absent": 0, "percentage": 0.0}
-        present = sum(1 for status in self.attendance.values() if status == "P")
-        late = sum(1 for status in self.attendance.values() if status == "L")
-        absent = sum(1 for status in self.attendance.values() if status == "A")
+        present = sum(1 for status in self.attendance.values() if status.upper() == "P")
+        late = sum(1 for status in self.attendance.values() if status.upper() == "L")
+        absent = sum(1 for status in self.attendance.values() if status.upper() == "A")
         percentage = round(((present + (0.5 * late)) / total_days) * 100, 2)
         return {
             "total": total_days,
@@ -115,7 +117,7 @@ class Student(Person):
         }
 
     def get_summary(self):
-        internship_title = self.internship["title"] if self.internship else "Not Enrolled"
+        internship_title = self.internship.get("title", "Unknown") if self.internship else "Not Enrolled"
         att = self.get_attendance_stats()
         return (
             f"[{self.get_role()}] {self.person_id} | {self.name} | {self.course} (Sem {self.semester}) | "
@@ -142,21 +144,7 @@ class Student(Person):
     def from_dict(cls, data):
         internship = data.get("internship")
         target_cls = Intern if internship else cls
-        if target_cls is Intern:
-            return Intern(
-                student_id=data["student_id"],
-                name=data["name"],
-                email=data["email"],
-                phone=data["phone"],
-                course=data["course"],
-                semester=data["semester"],
-                skills=data.get("skills", []),
-                marks=data.get("marks", {}),
-                attendance=data.get("attendance", {}),
-                internship=internship,
-                registered_at=data.get("registered_at"),
-            )
-        return cls(
+        return target_cls(
             student_id=data["student_id"],
             name=data["name"],
             email=data["email"],
@@ -166,7 +154,7 @@ class Student(Person):
             skills=data.get("skills", []),
             marks=data.get("marks", {}),
             attendance=data.get("attendance", {}),
-            internship=None,
+            internship=internship or None,
             registered_at=data.get("registered_at"),
         )
 

@@ -117,6 +117,7 @@ class StudentManagementService:
 
         if skills is not None:
             student.skills = sorted(set(skill.strip().title() for skill in skills if skill.strip()))
+            self._sync_internship_skills(student)
 
         self.save()
         append_log(f"Updated details for student {student.person_id}.")
@@ -138,6 +139,17 @@ class StudentManagementService:
                 return program
         return None
 
+    def _sync_internship_skills(self, student):
+        if not student.internship:
+            return
+        program = self.get_program_by_id(student.internship.get("program_id", ""))
+        if not program:
+            return
+        required_set = {s.strip().title() for s in program[5]}
+        student_skills = {s.strip().title() for s in student.skills}
+        student.internship["matched_skills"] = sorted(student_skills & required_set)
+        student.internship["missing_skills"] = sorted(required_set - student_skills)
+
     def register_internship(self, student_id, program_id, start_date=None):
         student = self.search_student_by_id(student_id)
         if not student:
@@ -157,8 +169,8 @@ class StudentManagementService:
         pid, title, domain, weeks, stipend, required_skills = program
         end_dt = start_dt + timedelta(weeks=weeks)
 
-        student_skills = set(student.skills)
-        required_set = set(required_skills)
+        student_skills = {s.strip().title() for s in student.skills}
+        required_set = {s.strip().title() for s in required_skills}
         matched_skills = sorted(student_skills & required_set)
         missing_skills = sorted(required_set - student_skills)
 
@@ -178,8 +190,10 @@ class StudentManagementService:
         updated_data = student.to_dict()
         updated_data["internship"] = internship_record
         intern = Intern.from_dict(updated_data)
+        Student.student_count = max(0, Student.student_count - 1)
         self.students[intern.person_id] = intern
-        self.save()
+        if not self.save():
+            return False, "Failed to save internship registration."
         append_log(f"Enrolled {intern.person_id} in internship {pid} ({title}).")
         return True, (
             f"{intern.name} enrolled in '{title}' ({internship_record['start_date']} to "
