@@ -1,0 +1,99 @@
+[
+    {
+        "student_id": "ST101",
+        "name": "Aarav Sharma",
+        "email": "aarav@example.com",
+        "phone": "9876543210",
+        "course": "Python FSD",
+        "semester": 6,
+        "skills": [
+            "Html",
+            "Python",
+            "Sql"
+        ],
+        "marks": {
+            "Python": 94.0,
+            "Dbms": 88.0
+        },
+        "attendance": {
+            "2026-12-20": "P",
+            "2026-12-21": "P",
+            "2026-12-22": "L"
+        },
+        "internship": {
+            "program_id": "INT01",
+            "title": "Python Full Stack Development",
+            "domain": "Web & Backend",
+            "duration_weeks": 12,
+            "stipend": 12000,
+            "start_date": "2026-12-01",
+            "end_date": "2027-02-23",
+            "status": "Active",
+            "matched_skills": [
+                "Html",
+                "Python",
+                "Sql"
+            ],
+            "missing_skills": [
+                "Css"
+            ]
+        },
+        "registered_at": "2026-12-23 20:18:07"
+    },
+    {
+        "student_id": "ST102",
+        "name": "Diya Kulkarni",
+        "email": "diya@example.com",
+        "phone": "9123456780",
+        "course": "Data Science & AI",
+        "semester": 6,
+        "skills": [
+            "Pandas",
+            "Python",
+            "Sql"
+        ],
+        "marks": {
+            "Python": 85.0,
+            "Statistics": 79.0
+        },
+        "attendance": {
+            "2026-12-20": "A",
+            "2026-12-21": "A",
+            "2026-12-22": "P"
+        },
+        "internship": {
+            "program_id": "INT02",
+            "title": "Data Science & Analytics",
+            "domain": "Data & AI",
+            "duration_weeks": 16,
+            "stipend": 15000,
+            "start_date": "2026-12-10",
+            "end_date": "2027-04-01",
+            "status": "Active",
+            "matched_skills": [
+                "Pandas",
+                "Python"
+            ],
+            "missing_skills": [
+                "Sql",
+                "Statistics"
+            ]
+        },
+        "registered_at": "2026-12-23 20:18:07"
+    },
+    {
+        "student_id": "ST105",
+        "name": "Piyush",
+        "email": "piyush@gmail.com",
+        "phone": "9176564738",
+        "course": "cs",
+        "semester": 8,
+        "skills": [
+            "Html"
+        ],
+        "marks": {},
+        "attendance": {},
+        "internship": null,
+        "registered_at": "2026-12-24 01:07:28"
+    }
+]

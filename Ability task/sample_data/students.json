@@ -1,0 +1,20 @@
+[
+  {
+    "id": "S001",
+    "name": "Vivek",
+    "course": "AIML",
+    "score": 89
+  },
+  {
+    "id": "S002",
+    "name": "Neha",
+    "course": "Data Science",
+    "score": 92
+  },
+  {
+    "id": "S003",
+    "name": "Vikram",
+    "course": "Backend Dev",
+    "score": 78
+  }
+]
